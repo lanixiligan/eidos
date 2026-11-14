@@ -79,7 +79,7 @@ function ResetAllFingers({ onReset }) {
     return (
       <div className="footer-row">
         <span className="board-label">All fingers</span>
-        <button ref={opener} className="btn" type="button" title="Straighten every finger; asks first" onClick={() => setAsking(true)}>
+        <button ref={opener} className="btn" type="button" title="Return every finger to the relaxed hand; asks first" onClick={() => setAsking(true)}>
           <ResetIcon size={14} />
           Reset all fingers…
         </button>
@@ -98,7 +98,7 @@ function ResetAllFingers({ onReset }) {
     >
       <p id="reset-warning-text">
         <AlertIcon size={16} />
-        <span>Straighten all five fingers? The hand rotation stays, and Ctrl+Z undoes it.</span>
+        <span>Return all five fingers to the relaxed hand? The hand rotation stays, and Ctrl+Z undoes it.</span>
       </p>
       <div className="pair">
         <button ref={keep} className="btn" type="button" onClick={() => setAsking(false)}>
@@ -166,7 +166,7 @@ export function PoseEditor({ ref, editor, onHighlight, onReport, onPlayMotion, f
   function resetAll() {
     editPose((p) => Object.assign(p, resetAllFingers(p)));
     commitEdit();
-    onReport('Straightened all five fingers. Ctrl+Z undoes it.');
+    onReport('Relaxed all five fingers. Ctrl+Z undoes it.');
   }
 
   return (

@@ -6,6 +6,7 @@
 // limits. Sliders need ends, so each joint has a range that covers the
 // letters; typed values can go past it.
 import { FINGER_NUMBERS, clonePose, normalizePose } from '../pose.js';
+import relaxedData from '../poses/relaxed.json';
 
 // What one shown step is worth in the pose, and how it reads
 const ANGLE = { scale: Math.PI / 180, suffix: '°' };
@@ -23,16 +24,9 @@ const direction = (positive, negative, unit = ANGLE) => ({
   },
 });
 
-// "Reset" returns a finger (or the whole hand) to a flat open hand: straight
-// fingers with a natural spread, upright
-const RESET_POSE = normalizePose({
-  pinky: [0, 0, 0],
-  ring: [0, 0, 0],
-  middle: [0, 0, 0],
-  index: [0, 0, 0],
-  thumb: [-0.1, 0],
-  spread: { index: -0.18, middle: -0.05, ring: 0.08, pinky: 0.22, thumb: 0 },
-});
+// The relaxed hand (src/poses/relaxed.json): the pose the editor starts in
+// and what "Reset" returns a finger, the hand or all fingers to
+export const RESET_POSE = normalizePose(relaxedData);
 
 const fingerControls = (key) => [
   { label: 'Base knuckle', min: -20, max: 120,
@@ -148,7 +142,7 @@ function resetFinger(pose, finger) {
   }
 }
 
-// Every finger straight; the hand rotation and position stay
+// Every finger relaxed; the hand rotation and position stay
 export const resetAllFingers = (pose) => ({ ...clonePose(RESET_POSE), wrist: pose.wrist, move: pose.move, scale: pose.scale });
 
 // Shortcuts beside the finger tabs, for the shown finger only: each sets
@@ -161,7 +155,7 @@ export function groupActions({ finger, tab, title }) {
   }
   actions.push({
     text: `Reset ${(tab ?? title).toLowerCase()}`,
-    title: finger in FINGER_NUMBERS ? `Straighten the ${title.toLowerCase()}` : 'Upright hand in its resting place',
+    title: finger in FINGER_NUMBERS ? `Relax the ${title.toLowerCase()}` : 'The hand turned and placed as at rest',
     apply: (p) => resetFinger(p, finger),
   });
   return actions;

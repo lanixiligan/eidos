@@ -10,7 +10,8 @@ import { usePoseEditor } from './hooks/usePoseEditor.js';
 import { downloadBlob, fileNameFor, readPoseFiles } from './lib/files.js';
 import { LETTER_PREFIX, SAVED_PREFIX, findPose, loadLetterPoses, loadSavedPoses, poseName, storeSavedPoses } from './lib/library.js';
 import { clearSettings, readSetting, writeSetting } from './lib/settings.js';
-import { RELAXED_POSE, normalizePose, serializePose } from './pose.js';
+import { normalizePose, serializePose } from './pose.js';
+import { RESET_POSE } from './lib/joints.js';
 import { createZip } from './zip.js';
 
 // index.html sets data-mode before first paint (saved choice or system setting)
@@ -22,7 +23,7 @@ export default function App() {
   // 1. The pose being edited and the hand showing it
   // ---------------------------------------------------------------------------
   // The editor is always open: it starts from a hand at rest
-  const editor = usePoseEditor(RELAXED_POSE);
+  const editor = usePoseEditor(RESET_POSE);
   const [name, setName] = useState('');
 
   // The status line under the file buttons: what the last action did.

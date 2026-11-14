@@ -1,13 +1,13 @@
 import { useMemo, useReducer } from 'react';
-import { clonePose, motionSteps, normalizePose, stillPose } from '../pose.js';
-import relaxedData from '../poses/relaxed.json';
+import { clonePose, motionSteps, stillPose } from '../pose.js';
+import { RESET_POSE } from '../lib/joints.js';
 
 const HISTORY_LIMIT = 100;
 // How long a new movement step takes to reach, from the step before (ms)
 export const NEW_STEP_DURATION = 400;
 // The hand let go, to add as a movement step (Add relaxed). Not RELAXED_POSE:
 // that is the model's resting shape, which hand.js spreads fingers from.
-const RELAXED_STEP = stillPose(normalizePose(relaxedData));
+const RELAXED_STEP = stillPose(RESET_POSE);
 
 const samePose = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const stepCount = (pose) => 1 + (pose.motion?.length ?? 0);

@@ -38,7 +38,7 @@ where they are used. You can use Eidos on its own for any hand poses.
 - **Undo / redo** on the toolbar under the hand (Ctrl+Z, Ctrl+Shift+Z), reset for the shown
   finger under the finger tabs, and double-click a joint name to set it to
   0°. **Reset all fingers…** sits apart, at the foot of the editor, and asks
-  before it straightens all five. Choosing a sign turns the view back to its
+  before it returns all five to the relaxed hand. Choosing a sign turns the view back to its
   starting angle.
 - **Pose files:** **Save** on the toolbar under the hand (Ctrl+S) keeps the pose in the
   browser; **Download** or **Copy JSON** under the editor; **Import** (or
