@@ -1,9 +1,13 @@
 import { useMemo, useReducer } from 'react';
-import { clonePose, motionSteps, stillPose } from '../pose.js';
+import { clonePose, motionSteps, normalizePose, stillPose } from '../pose.js';
+import relaxedData from '../poses/relaxed.json';
 
 const HISTORY_LIMIT = 100;
 // How long a new movement step takes to reach, from the step before (ms)
 export const NEW_STEP_DURATION = 400;
+// The hand let go, to add as a movement step (Add relaxed). Not RELAXED_POSE:
+// that is the model's resting shape, which hand.js spreads fingers from.
+const RELAXED_STEP = stillPose(normalizePose(relaxedData));
 
 const samePose = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const stepCount = (pose) => 1 + (pose.motion?.length ?? 0);
@@ -59,6 +63,12 @@ function reducer(state, action) {
       // A copy of the shown step, right after it
       return editSteps(state, (steps) => {
         steps.splice(state.step + 1, 0, { duration: NEW_STEP_DURATION, pose: clonePose(steps[state.step].pose) });
+        return state.step + 1;
+      });
+    case 'addRelaxed':
+      // The relaxed hand, right after the shown step
+      return editSteps(state, (steps) => {
+        steps.splice(state.step + 1, 0, { duration: NEW_STEP_DURATION, pose: clonePose(RELAXED_STEP) });
         return state.step + 1;
       });
     case 'deleteStep':
@@ -138,6 +148,8 @@ export function usePoseEditor(initialPose) {
       addStep: () => dispatch({ type: 'addStep' }),
       /** Add a copy of the shown step right after it, and show that. */
       cloneStep: () => dispatch({ type: 'cloneStep' }),
+      /** Add the relaxed hand right after the shown step, and show that. */
+      addRelaxed: () => dispatch({ type: 'addRelaxed' }),
       /** Swap the shown step with the next (offset 1) or the one before (-1). */
       moveStep: (offset) => dispatch({ type: 'moveStep', offset }),
       /** Delete the shown step (the last one left stays). */

@@ -3,8 +3,9 @@
 // A pose is { pinky, ring, middle, index: [base, middle, tip], thumb: [bend, tip],
 // spread: { index, middle, ring, pinky, thumb },
 // rotate: { thumb, index, middle, ring, pinky }, wrist: { turn, tilt, twist },
-// move: { side, up, forward } } in radians (move in hand lengths), plus an
-// optional `motion`: the later steps of a movement, [{ duration, pose }].
+// move: { side, up }, scale } in radians (move in hand lengths, scale a
+// multiple of the resting size), plus an optional `motion`: the later steps
+// of a movement, [{ duration, pose }].
 // Poses describe a right hand; a left hand shows the same pose mirrored.
 
 export const POSE_VERSION = 1;
@@ -15,8 +16,8 @@ export const LONG_FINGERS = ['pinky', 'ring', 'middle', 'index'];
 // tilt (fingers toward the palm side), twist (palm toward the thumb side)
 export const WRIST_KEYS = ['turn', 'tilt', 'twist'];
 // Whole-hand position, in hand lengths (wrist to middle fingertip): side (+
-// out, away from the body's middle), up, forward (+ toward the viewer)
-export const MOVE_KEYS = ['side', 'up', 'forward'];
+// out, away from the body's middle) and up
+export const MOVE_KEYS = ['side', 'up'];
 
 // Fingertip numbering: 1 thumb, 2 index, 3 middle, 4 ring, 5 pinky
 export const FINGER_NUMBERS = { thumb: 1, index: 2, middle: 3, ring: 4, pinky: 5 };
@@ -92,6 +93,9 @@ function readStill(data, at) {
   group('move', MOVE_KEYS);
   pose.move = {};
   MOVE_KEYS.forEach((key) => (pose.move[key] = optional(data.move?.[key], `move.${key}`)));
+  // How big the hand is, as a multiple of its resting size (1)
+  pose.scale = data.scale === undefined ? 1 : angle(data.scale, 'scale');
+  if (pose.scale <= 0) throw new Error(`${at}scale must be above 0`);
   return pose;
 }
 
@@ -131,6 +135,7 @@ function writeStill(p) {
   WRIST_KEYS.forEach((key) => (out.wrist[key] = round(p.wrist[key])));
   out.move = {};
   MOVE_KEYS.forEach((key) => (out.move[key] = round(p.move[key])));
+  out.scale = round(p.scale);
   return out;
 }
 

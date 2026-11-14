@@ -20,14 +20,15 @@ where they are used. You can use Eidos on its own for any hand poses.
   a number on the hand to jump to that finger.
 - **The letter board:** letters and saved poses as board rows (code, pose,
   state); the open one is highlighted, and ← and → step through them.
-- **Hand rotation and position:** turn, tilt and twist the whole hand, for
-  poses that point sideways or down, and move it out or in, up or down,
-  forward or back (in hundredths of a hand length). Both are stored in the
-  pose.
+- **Hand rotation, position and size:** turn, tilt and twist the whole hand, for
+  poses that point sideways or down, move it out or in and up or down (in
+  hundredths of a hand length), and scale how big it is (25–200% of its
+  resting size). All are stored in the pose.
 - **Movement steps:** for signs that move, such as J and Z, the Motion tab
   lists the steps of the movement. **Add step** copies the last step to the
   end so you can change it with the other tabs, **Clone** copies the shown
-  step right after it, and **Move up** and **Move down** swap it with its
+  step right after it, **Add relaxed** puts the relaxed hand right after
+  it (to start from or end at rest), and **Move up** and **Move down** swap it with its
   neighbour. Each step has its time from the one before (0.1–2 s), and
   **Play movement** runs through them on one smooth path. Letters and saved poses that move read *Moves* on the board.
 - **A slider per joint**, with its range shown underneath. Click an angle
@@ -49,6 +50,11 @@ where they are used. You can use Eidos on its own for any hand poses.
 - **Transition preview:** from **Transition** on the toolbar under the hand,
   play one pose into another over a set duration (100–2000 ms), the way they
   can be shown in a row.
+- **Reference images:** **Reference** on the toolbar adds a PNG, JPG or WebP over
+  the hand. Drag it to move it, drag its corner to resize it, and set its
+  transparency (0–90%) to trace the hand through it. Arrow keys nudge a
+  selected image and Delete removes it. Images stay in the page: they are not
+  part of the pose, saved or uploaded.
 - **Left and right hands, mirrored:** the hand is drawn as its mirror image,
   the way you see it when copying a signer who faces you. Poses are written
   once, for a right hand; the left hand mirrors them.
@@ -103,7 +109,8 @@ use **Export all** (a zip) and unzip it into `letters/`. See
   "spread": { "index": -0.15, "middle": -0.03, "ring": -0.1, "pinky": 0.13, "thumb": -0.22 },
   "rotate": { "thumb": 0, "index": 0, "middle": 0, "ring": 0, "pinky": 0 },
   "wrist": { "turn": 0, "tilt": 0, "twist": 0 },
-  "move": { "side": 0, "up": 0, "forward": 0 }
+  "move": { "side": 0, "up": 0 },
+  "scale": 1
 }
 ```
 

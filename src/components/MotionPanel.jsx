@@ -53,7 +53,7 @@ function StepTime({ step, duration, onRetime, onCommit }) {
 // the one the other tabs edit; Add step copies the last step to change from
 // there, Clone the shown one, and Play runs through every step.
 export function MotionPanel({ editor, onPlay }) {
-  const { document: pose, step, showStep, addStep, cloneStep, moveStep, deleteStep, retimeStep, commitEdit } = editor;
+  const { document: pose, step, showStep, addStep, cloneStep, addRelaxed, moveStep, deleteStep, retimeStep, commitEdit } = editor;
   const steps = motionSteps(pose);
   const moves = steps.length > 1;
 
@@ -70,6 +70,9 @@ export function MotionPanel({ editor, onPlay }) {
         </button>
         <button className="link-btn" type="button" title="Copy the shown step right after it" onClick={() => run(cloneStep)}>
           Clone step {step + 1}
+        </button>
+        <button className="link-btn" type="button" title="Add the relaxed hand right after the shown step" onClick={() => run(addRelaxed)}>
+          Add relaxed
         </button>
         <button className="link-btn" type="button" title="Delete the shown step" disabled={!moves} onClick={() => run(deleteStep)}>
           Delete
@@ -125,7 +128,7 @@ export function MotionPanel({ editor, onPlay }) {
 
       <p className="editor-help">
         {moves
-          ? 'Pick a step to show it; the finger and Hand tabs edit the step shown. Add step copies the last step to the end, Clone copies the shown one after it, and Move up and down swap it with its neighbour.'
+          ? 'Pick a step to show it; the finger and Hand tabs edit the step shown. Add step copies the last step to the end, Clone copies the shown one after it, Add relaxed puts the hand at rest after it, and Move up and down swap it with its neighbour.'
           : 'Shape the hand where the movement starts, then Add step and change the copy, once for each step.'}{' '}
         Play moves through the steps on one smooth path.
       </p>

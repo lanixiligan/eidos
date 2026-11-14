@@ -10,6 +10,7 @@ import { FINGER_NUMBERS, clonePose, normalizePose } from '../pose.js';
 // What one shown step is worth in the pose, and how it reads
 const ANGLE = { scale: Math.PI / 180, suffix: '°' };
 const LENGTH = { scale: 0.01, suffix: '%' }; // hundredths of a hand length
+const PERCENT = { scale: 0.01, suffix: '%' }; // hundredths of the resting size
 export const unitOf = (control) => control.unit ?? ANGLE;
 
 const formatBend = (v) => `${Math.round(v / ANGLE.scale)}°`;
@@ -51,8 +52,8 @@ const fingerControls = (key) => [
     get: (p) => p.rotate[key], set: (p, v) => (p.rotate[key] = v), ...direction('thumb', 'pinky') },
 ];
 
-// Whole-hand rotation, so a pose can point sideways or down, and position,
-// so a movement can carry the hand. Rotations are full turns, so they wrap
+// Whole-hand rotation, so a pose can point sideways or down, position, so a
+// movement can carry the hand, and size. Rotations are full turns, so they wrap
 // around at ±180° instead of growing past it. A control with a `section`
 // starts a new heading: [name, what its values are].
 const WRIST_GROUP = { finger: 'wrist', tab: 'Hand', title: 'Hand', head: 'Rotation', controls: [
@@ -71,9 +72,11 @@ const WRIST_GROUP = { finger: 'wrist', tab: 'Hand', title: 'Hand', head: 'Rotati
   { label: 'Height', min: -100, max: 100, unit: LENGTH,
     title: 'Move the whole hand up or down',
     get: (p) => p.move.up, set: (p, v) => (p.move.up = v), ...direction('up', 'down', LENGTH) },
-  { label: 'Depth', min: -100, max: 100, unit: LENGTH,
-    title: 'Move the whole hand forward, toward the viewer, or back',
-    get: (p) => p.move.forward, set: (p, v) => (p.move.forward = v), ...direction('forward', 'back', LENGTH) },
+  { label: 'Scale', min: 25, max: 200, unit: PERCENT, rest: 100, section: ['Size', '% of resting size'],
+    title: 'How big the whole hand is: 100% is its resting size',
+    // Not below 1%: a hand with no size can't be drawn
+    get: (p) => p.scale, set: (p, v) => (p.scale = Math.max(0.01, v)),
+    format: (v) => `${Math.round(v / PERCENT.scale)}%` },
 ] };
 
 export const EDITOR_GROUPS = [
@@ -133,6 +136,7 @@ function resetFinger(pose, finger) {
   if (finger === 'wrist') {
     pose.wrist = { ...RESET_POSE.wrist };
     pose.move = { ...RESET_POSE.move };
+    pose.scale = RESET_POSE.scale;
   } else if (finger === 'thumb') {
     pose.thumb = [...RESET_POSE.thumb];
     pose.spread.thumb = RESET_POSE.spread.thumb;
@@ -145,7 +149,7 @@ function resetFinger(pose, finger) {
 }
 
 // Every finger straight; the hand rotation and position stay
-export const resetAllFingers = (pose) => ({ ...clonePose(RESET_POSE), wrist: pose.wrist, move: pose.move });
+export const resetAllFingers = (pose) => ({ ...clonePose(RESET_POSE), wrist: pose.wrist, move: pose.move, scale: pose.scale });
 
 // Shortcuts beside the finger tabs, for the shown finger only: each sets
 // some fields of the pose and keeps the rest

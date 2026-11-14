@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react';
-import { AlertIcon, CheckIcon, PlayIcon, RedoIcon, ResetIcon, UndoIcon } from './icons.jsx';
+import { useEffect, useRef, useState } from 'react';
+import { AlertIcon, CheckIcon, ImageIcon, PlayIcon, RedoIcon, ResetIcon, UndoIcon } from './icons.jsx';
+import { ReferenceLayer } from './ReferenceLayer.jsx';
 import { Segmented } from './Segmented.jsx';
 import { TransitionPopover } from './TransitionPopover.jsx';
 
@@ -27,15 +28,59 @@ function StatusStrip({ status }) {
   );
 }
 
-// The 3D hand (drawn into #stage by hand.js), the message strip over it and
-// the toolbar under it: the pose's undo, redo and save, then the view
-export function Stage({ stageRef, status, history, onSave, side, onSideChange, numbers, onNumbersChange, onResetView, transition }) {
+// Reference images start half see-through, so the hand shows through them
+const START_OPACITY = 0.6;
+const START_WIDTH = 260;
+
+// The 3D hand (drawn into #stage by hand.js) with reference images over it,
+// the message strip above and the toolbar under it: the pose's undo, redo
+// and save, then the view. The images belong to this page only: they are not
+// part of the pose and are never stored or uploaded.
+export function Stage({ stageRef, status, history, onSave, side, onSideChange, numbers, onNumbersChange, onResetView, onReport, transition }) {
   const transitionBtn = useRef(null);
   const [transitionOpen, setTransitionOpen] = useState(false);
 
+  const layerRef = useRef(null);
+  const fileInput = useRef(null);
+  const nextId = useRef(1);
+  const [references, setReferences] = useState([]);
+  const urls = useRef(new Set());
+
+  useEffect(() => {
+    const open = urls.current;
+    return () => open.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
+
+  function addReferences(files) {
+    const images = files.filter((file) => file.type.startsWith('image/'));
+    const layerWidth = layerRef.current.clientWidth;
+    const added = images.map((file, i) => {
+      const url = URL.createObjectURL(file);
+      urls.current.add(url);
+      const offset = 16 + ((references.length + i) % 8) * 24; // so a new one doesn't hide the last
+      return { id: nextId.current++, name: file.name, url, x: offset, y: offset, width: Math.min(START_WIDTH, layerWidth / 2), opacity: START_OPACITY };
+    });
+    setReferences((list) => [...list, ...added]);
+    const skipped = files.length - images.length;
+    if (added.length) onReport(`Added ${added.length} reference image(s). Drag to move, corner to resize.${skipped ? ` Skipped ${skipped} that weren't images.` : ''}`, skipped > 0);
+    else onReport("That isn't an image: choose a PNG, JPG or WebP file.", true);
+  }
+
+  const changeReference = (id, patch) => setReferences((list) => list.map((item) => (item.id === id ? { ...item, ...patch } : item)));
+
+  function removeReference(id) {
+    const gone = references.find((item) => item.id === id);
+    URL.revokeObjectURL(gone.url);
+    urls.current.delete(gone.url);
+    setReferences((list) => list.filter((item) => item.id !== id));
+  }
+
   return (
     <main className="stage-wrap">
-      <div id="stage" ref={stageRef} />
+      <div className="stage-area">
+        <div id="stage" ref={stageRef} />
+        <ReferenceLayer layerRef={layerRef} images={references} onChange={changeReference} onRemove={removeReference} />
+      </div>
 
       <StatusStrip status={status} />
 
@@ -66,6 +111,21 @@ export function Stage({ stageRef, status, history, onSave, side, onSideChange, n
           <PlayIcon />
           <span className="btn-label">Transition</span>
         </button>
+        <button id="reference-btn" className="btn" type="button" title="Add a reference image over the hand" onClick={() => fileInput.current.click()}>
+          <ImageIcon />
+          <span className="btn-label">Reference</span>
+        </button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          onChange={(e) => {
+            addReferences([...e.target.files]);
+            e.target.value = ''; // so choosing the same file again works
+          }}
+        />
         <button className="btn btn-icon" type="button" aria-label="Reset view" title="Reset view" onClick={onResetView}>
           <ResetIcon />
         </button>

@@ -16,7 +16,8 @@ reference validator (`normalizePose`) and writer (`serializePose`).
   "spread": { "index": -0.15, "middle": -0.03, "ring": -0.1, "pinky": 0.13, "thumb": -0.22 },
   "rotate": { "thumb": 0, "index": 0, "middle": 0, "ring": 0, "pinky": 0 },
   "wrist": { "turn": 0, "tilt": 0, "twist": 0 },
-  "move": { "side": 0, "up": 0, "forward": 0 }
+  "move": { "side": 0, "up": 0 },
+  "scale": 1
 }
 ```
 
@@ -38,7 +39,7 @@ All angles are in **radians** (the editor shows degrees; 1 rad ≈ 57.3°).
 | `wrist.twist` | number | Rotates the whole hand about the forearm. Positive turns the palm toward the thumb side, negative toward the pinky side. Optional, defaults to `0`. |
 | `move.side` | number | Moves the whole hand sideways, in hand lengths. Positive moves it out, away from the body's middle (to the signer's right for a right hand); negative moves it in. Optional, defaults to `0`. |
 | `move.up` | number | Moves the whole hand up (positive) or down (negative), in hand lengths. Optional, defaults to `0`. |
-| `move.forward` | number | Moves the whole hand forward, toward the viewer (positive), or back toward the signer (negative), in hand lengths. Optional, defaults to `0`. |
+| `scale` | number | How big the whole hand is, as a multiple of its resting size: `1` is the resting size, `2` twice as big. Above `0`. Optional, defaults to `1`. |
 | `motion` | list of steps | The rest of a movement, for signs that move (J, Z). Optional; see [Movement](#movement). |
 
 With all three `wrist` angles at `0` the hand is upright: fingers up, palm
@@ -48,9 +49,9 @@ tilt, then turn, each about the axes of the upright hand (three.js Euler order
 rotation along with the fingers.
 
 `move` is measured in hand lengths, from the wrist to the tip of the middle
-finger, so it doesn't depend on the size the hand is drawn at. With all three
+finger, so it doesn't depend on the size the hand is drawn at. With both
 at `0` the hand is in its resting place. Its directions belong to the
-signer, not the hand: a rotated hand still moves out, up and forward the same
+signer, not the hand: a rotated hand still moves out and up the same
 way. A left hand mirrors `side` along with everything else.
 
 There are no limits: any finite number is valid. The editor's sliders have
@@ -84,9 +85,9 @@ a reader that doesn't play movements shows the hand where the movement starts.
 
 A player starts on the first step and moves through the others, each in its
 duration. The editor's player eases in at the start and out at the end, and
-runs through the steps on a smooth curve (Catmull-Rom) rather than stopping
-at each one. It turns each `wrist` angle the short way round from the step
-before. An empty `motion` list is the same as none.
+runs through the steps on a smooth curve that never overshoots a step,
+rather than stopping at each one. It turns each `wrist` angle the short way
+round from the step before. An empty `motion` list is the same as none.
 
 ## Left and right hands
 

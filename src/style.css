@@ -408,12 +408,119 @@ kbd {
   background: var(--stage-bg);
 }
 
-/* The 3D hand fills the stage between the status strip and the toolbar;
-   hand.js sizes its canvas to this box */
-#stage {
+/* The space between the status strip and the toolbar: the 3D hand, and the
+   reference images laid over it */
+.stage-area {
   position: relative;
+  display: flex;
   flex: 1;
   min-height: 0;
+}
+
+/* The 3D hand fills the stage area; hand.js sizes its canvas to this box */
+#stage {
+  position: relative;
+  z-index: 0; /* keeps the fingertip numbers' own z-index below the images */
+  flex: 1;
+  min-width: 0;
+}
+
+/* ------------------------------------------------------ reference images */
+/* Over the hand. The layer lets clicks through to the hand; the images catch
+   their own. */
+.reference-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ref {
+  position: absolute;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.ref:active {
+  cursor: grabbing;
+}
+
+.ref img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.ref:hover,
+.ref:focus-within {
+  outline: 1px solid var(--rule-strong);
+}
+
+.ref:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+/* The controls, along the image's top edge, shown on hover or focus. They are
+   not see-through: only the picture is. */
+.ref-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  min-width: 260px;
+  padding: 4px 4px 4px 10px;
+  background: var(--board);
+  border: 1px solid var(--rule-strong);
+  cursor: default;
+}
+
+.ref:hover .ref-bar,
+.ref:focus-within .ref-bar {
+  display: flex;
+}
+
+.ref-label {
+  font-family: var(--cond);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.ref-bar .joint-range {
+  flex: 1;
+  min-width: 60px;
+  margin: 0;
+}
+
+.ref-value {
+  min-width: 3ch;
+  font-family: var(--cond);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.ref-resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: none;
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  cursor: nwse-resize;
+}
+
+.ref:hover .ref-resize,
+.ref:focus-within .ref-resize {
+  display: block;
 }
 
 /* Dragging a pose file over the page */
@@ -1202,12 +1309,14 @@ select:hover {
 }
 
 @media (max-width: 520px) {
-  #transition-btn {
+  #transition-btn,
+  #reference-btn {
     width: 36px;
     padding: 0;
   }
 
-  #transition-btn .btn-label {
+  #transition-btn .btn-label,
+  #reference-btn .btn-label {
     display: none;
   }
 

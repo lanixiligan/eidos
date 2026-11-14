@@ -79,3 +79,13 @@ export function AlertIcon({ size }) {
     </Icon>
   );
 }
+
+export function ImageIcon({ size }) {
+  return (
+    <Icon size={size}>
+      <rect x="3" y="3" width="18" height="18" />
+      <circle cx="9" cy="9" r="1.5" />
+      <path d="m21 15-5-5L5 21" />
+    </Icon>
+  );
+}

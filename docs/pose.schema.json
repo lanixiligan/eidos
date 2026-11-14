@@ -48,6 +48,7 @@
       }
     },
     "move": { "$ref": "#/$defs/move" },
+    "scale": { "$ref": "#/$defs/scale" },
     "motion": {
       "description": "The steps of a movement after the first (the pose's own fields), in order. An empty list is a still pose.",
       "type": "array",
@@ -75,7 +76,8 @@
         "spread": { "$ref": "#/properties/spread" },
         "rotate": { "$ref": "#/properties/rotate" },
         "wrist": { "$ref": "#/properties/wrist" },
-        "move": { "$ref": "#/$defs/move" }
+        "move": { "$ref": "#/$defs/move" },
+        "scale": { "$ref": "#/$defs/scale" }
       }
     },
     "move": {
@@ -83,9 +85,14 @@
       "type": "object",
       "properties": {
         "side": { "type": "number", "default": 0, "description": "Positive moves out, away from the body's middle" },
-        "up": { "type": "number", "default": 0, "description": "Positive moves up" },
-        "forward": { "type": "number", "default": 0, "description": "Positive moves toward the viewer" }
+        "up": { "type": "number", "default": 0, "description": "Positive moves up" }
       }
+    },
+    "scale": {
+      "description": "How big the hand is, as a multiple of its resting size: 1 is the resting size, 2 twice as big. Grows about the middle of the hand.",
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "default": 1
     },
     "fingerRotate": {
       "type": "number",

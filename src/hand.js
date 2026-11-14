@@ -280,9 +280,28 @@ function mixPoses(out, sources, fn) {
 
 const easeInOut = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
-// The point `s` (0 to 1) of the way from b to c on a curve through a, b, c, d
-function catmullRom(a, b, c, d, s) {
-  return 0.5 * (2 * b + (c - a) * s + (2 * a - 5 * b + 4 * c - d) * s ** 2 + (3 * b - a - 3 * c + d) * s ** 3);
+// The slope at a step, from the slopes of the two segments around it (`d0`
+// before, `d1` after, lasting `h0` and `h1`). It is flat at a turning point
+// so the path never overshoots a step; an end step has no segment on one side.
+function stepSlope(d0, d1, h0, h1) {
+  if (!(h0 > 0)) return d1;
+  if (!(h1 > 0)) return d0;
+  if (d0 * d1 <= 0) return 0;
+  const w0 = 2 * h1 + h0;
+  const w1 = h1 + 2 * h0;
+  return (w0 + w1) / (w0 / d0 + w1 / d1);
+}
+
+// The value `s` (0 to 1) of the way from b to c, over `h1` ms, on a smooth
+// curve through a, b, c, d (`h0` and `h2` ms apart; 0 where a or d is missing).
+// Unlike Catmull-Rom it stays between b and c, so nothing bounces past a step.
+function smoothPath(a, b, c, d, h0, h1, h2, s) {
+  const d1 = (c - b) / h1;
+  const mb = stepSlope(h0 > 0 ? (b - a) / h0 : 0, d1, h0, h1);
+  const mc = stepSlope(d1, h2 > 0 ? (d - c) / h2 : 0, h1, h2);
+  const s2 = s * s;
+  const s3 = s2 * s;
+  return (2 * s3 - 3 * s2 + 1) * b + (s3 - 2 * s2 + s) * h1 * mb + (3 * s2 - 2 * s3) * c + (s3 - s2) * h1 * mc;
 }
 
 // The wrist angles are full turns, so turn each step's the short way round
@@ -578,7 +597,7 @@ export function createHand(container, options = {}) {
   }
 
   // A movement eases in at its start and out at its end, and runs through
-  // every step on a smooth curve (Catmull-Rom) instead of stopping at each
+  // every step on a smooth curve (no overshoot) instead of stopping at each
   function stepMotion(now) {
     const { poses, times, last, start } = playing;
     const total = times.at(-1);
@@ -591,9 +610,12 @@ export function createHand(container, options = {}) {
     const at = easeInOut(Math.max(0, elapsed) / total) * total;
     let k = 0;
     while (k < times.length - 2 && times[k + 1] <= at) k++;
-    const s = (at - times[k]) / (times[k + 1] - times[k]);
+    const h1 = times[k + 1] - times[k];
+    const h0 = k > 0 ? times[k] - times[k - 1] : 0;
+    const h2 = k + 2 < times.length ? times[k + 2] - times[k + 1] : 0;
+    const s = (at - times[k]) / h1;
     const near = [k - 1, k, k + 1, k + 2].map((i) => poses[Math.min(poses.length - 1, Math.max(0, i))]);
-    mixPoses(state, near, ([a, b, c, d]) => catmullRom(a, b, c, d, s));
+    mixPoses(state, near, ([a, b, c, d]) => smoothPath(a, b, c, d, h0, h1, h2, s));
   }
 
   // A timed move follows an ease-in-out curve and lands exactly on time;
@@ -640,9 +662,11 @@ export function createHand(container, options = {}) {
     // the palm, which faces +Z), twist: about Y (+ palm toward the thumb, +X)
     wristPivot.rotation.set(state.wrist.tilt, state.wrist.twist, state.wrist.turn);
     // side: + out, away from the body's middle, which for the rig (a right
-    // hand facing the viewer) is its pinky side, -X; forward: toward the
-    // viewer, +Z. Mirroring handRoot mirrors this with the hand.
-    handMove.position.set(-state.move.side, state.move.up, state.move.forward).multiplyScalar(HAND_LENGTH);
+    // hand facing the viewer) is its pinky side, -X. Mirroring handRoot
+    // mirrors this with the hand.
+    handMove.position.set(-state.move.side, state.move.up, 0).multiplyScalar(HAND_LENGTH);
+    // Grow or shrink about the middle of the hand, where it also turns
+    wristPivot.scale.setScalar(state.scale);
     if (sculpted) poseSculptedHand(sculpted.chains, state);
 
     renderer.render(scene, camera);

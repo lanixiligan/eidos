@@ -345,6 +345,7 @@ export default function App() {
         numbers={numbers}
         onNumbersChange={setNumbers}
         onResetView={hand.resetView}
+        onReport={report}
         transition={{ letters, savedNames: Object.keys(saved), onPlay: playTransition }}
       />
       <PoseEditor

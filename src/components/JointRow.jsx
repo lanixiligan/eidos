@@ -99,9 +99,9 @@ export function JointRow({ group, control, pose, editPose, commitEdit, onReport 
   // A value past the ends parks the thumb there; the field shows the real one
   const parked = Math.min(max, Math.max(min, value));
 
-  // Double-click the name to set the joint to 0
+  // Double-click the name to set the joint to 0 (or to its resting size)
   function zero() {
-    apply(0);
+    apply(control.rest ?? 0);
     commitEdit();
   }
 
